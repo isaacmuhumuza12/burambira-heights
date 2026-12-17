@@ -1,0 +1,8 @@
+{
+  "name": "Burambira Heights",
+  "description": "Futuristic highland sanctuary hotel in Burambira, Kabale District, Uganda. Online suite reservations, payment gateway checkout, breakfast dining, and interactive Kabale directions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

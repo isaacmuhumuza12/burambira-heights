@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'isaacmuhumuza123@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidRoomId(roomId) {
+      return roomId is string && roomId.size() <= 64 && roomId in [
+        'highland-sky-suite',
+        'kigezi-ridge-villa',
+        'crater-garden-room',
+        'horizon-studio-loft'
+      ];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidRoomHold(data) {
+      return data.keys().hasAll([
+        'bookingId', 'roomId', 'checkIn', 'checkOut',
+        'unitsBooked', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bookingId', 'roomId', 'checkIn', 'checkOut',
+        'unitsBooked', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.bookingId) &&
+      isValidRoomId(data.roomId) &&
+      isValidDateString(data.checkIn) &&
+      isValidDateString(data.checkOut) &&
+      data.checkOut > data.checkIn &&
+      data.unitsBooked is int && data.unitsBooked >= 1 && data.unitsBooked <= 4 &&
+      data.status is string && data.status in ['confirmed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'userId', 'confirmationCode', 'roomId', 'roomName',
+        'guestName', 'guestEmail', 'guestPhone', 'checkIn', 'checkOut',
+        'nights', 'guestsCount', 'unitsBooked', 'breakfastPlan',
+        'specialRequests', 'paymentMethod', 'paymentStatus',
+        'paymentReference', 'totalUsd', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'confirmationCode', 'roomId', 'roomName',
+        'guestName', 'guestEmail', 'guestPhone', 'checkIn', 'checkOut',
+        'nights', 'guestsCount', 'unitsBooked', 'breakfastPlan',
+        'specialRequests', 'paymentMethod', 'paymentStatus',
+        'paymentReference', 'totalUsd', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.confirmationCode is string && data.confirmationCode.size() >= 6 && data.confirmationCode.size() <= 32 && data.confirmationCode.matches('^[A-Z0-9\\-]+$') &&
+      isValidRoomId(data.roomId) &&
+      data.roomName is string && data.roomName.size() >= 2 && data.roomName.size() <= 100 &&
+      data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 100 &&
+      data.guestEmail is string && data.guestEmail.size() >= 5 && data.guestEmail.size() <= 160 &&
+      data.guestPhone is string && data.guestPhone.size() >= 6 && data.guestPhone.size() <= 30 &&
+      isValidDateString(data.checkIn) &&
+      isValidDateString(data.checkOut) &&
+      data.checkOut > data.checkIn &&
+      data.nights is int && data.nights >= 1 && data.nights <= 60 &&
+      data.guestsCount is int && data.guestsCount >= 1 && data.guestsCount <= 8 &&
+      data.unitsBooked is int && data.unitsBooked >= 1 && data.unitsBooked <= 4 &&
+      data.breakfastPlan is string && data.breakfastPlan in ['highland-included', 'private-terrace', 'sunrise-basket'] &&
+      data.specialRequests is string && data.specialRequests.size() <= 500 &&
+      data.paymentMethod is string && data.paymentMethod in ['card', 'mtn-momo', 'airtel-money', 'pay-on-arrival'] &&
+      data.paymentStatus is string && data.paymentStatus in ['paid', 'authorized', 'pending_arrival'] &&
+      data.paymentReference is string && data.paymentReference.size() >= 4 && data.paymentReference.size() <= 80 &&
+      (data.totalUsd is int || data.totalUsd is float) && data.totalUsd >= 50 && data.totalUsd <= 50000 &&
+      data.status is string && data.status in ['confirmed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'userId', 'senderName', 'senderEmail', 'topic', 'message', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'senderName', 'senderEmail', 'topic', 'message', 'status', 'createdAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+      data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160 &&
+      data.topic is string && data.topic in ['reservations', 'airport-transfer', 'events-retreat', 'general'] &&
+      data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+      data.status is string && data.status in ['received', 'responded'] &&
+      data.createdAt is timestamp;
+    }
+
+    // --- Collection: room_holds (Non-PII Public Availability Calendar) ---
+    match /room_holds/{holdId} {
+      allow get: if isValidId(holdId);
+      allow list: if true;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(holdId) &&
+        isValidRoomHold(incoming()) &&
+        incoming().bookingId == holdId &&
+        incoming().status == 'confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(holdId)) &&
+        getAfter(/databases/$(database)/documents/bookings/$(holdId)).data.userId == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/bookings/$(holdId)).data.roomId == incoming().roomId &&
+        getAfter(/databases/$(database)/documents/bookings/$(holdId)).data.checkIn == incoming().checkIn &&
+        getAfter(/databases/$(database)/documents/bookings/$(holdId)).data.checkOut == incoming().checkOut;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(holdId) &&
+        isValidRoomHold(incoming()) &&
+        incoming().bookingId == existing().bookingId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            get(/databases/$(database)/documents/bookings/$(holdId)).data.userId == request.auth.uid &&
+            existing().status == 'confirmed' &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/bookings/$(holdId)).data.status == 'cancelled'
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(holdId);
+    }
+
+    // --- Collection: bookings (PII Isolated Private Guest Reservations) ---
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/room_holds/$(bookingId));
+
+      allow update: if isVerifiedUser() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid &&
+            existing().status == 'confirmed' &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/room_holds/$(bookingId)).data.status == 'cancelled'
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // --- Collection: inquiries (Private Concierge Inquiries) ---
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'received' &&
+        incoming().createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // --- Collection: admins (Locked Down) ---
+    match /admins/{adminUid} {
+      allow read: if isAdmin() && isValidId(adminUid);
+      allow write: if false;
+    }
+
+    // --- Collection: test/connection (Startup Connectivity Probe) ---
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "RoomHold": {
+      "title": "RoomHold",
+      "description": "Non-PII room inventory hold representing reserved dates for availability calculation.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matching booking document ID."
+        },
+        "roomId": {
+          "type": "string",
+          "enum": [
+            "highland-sky-suite",
+            "kigezi-ridge-villa",
+            "crater-garden-room",
+            "horizon-studio-loft"
+          ],
+          "maxLength": 64
+        },
+        "checkIn": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "checkOut": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "unitsBooked": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "roomId",
+        "checkIn",
+        "checkOut",
+        "unitsBooked",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Private guest reservation record including contact details, breakfast selection, and payment authorization.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "confirmationCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "enum": [
+            "highland-sky-suite",
+            "kigezi-ridge-villa",
+            "crater-garden-room",
+            "horizon-studio-loft"
+          ],
+          "maxLength": 64
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "guestEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "guestPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "checkIn": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "checkOut": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "nights": {
+          "type": "integer"
+        },
+        "guestsCount": {
+          "type": "integer"
+        },
+        "unitsBooked": {
+          "type": "integer"
+        },
+        "breakfastPlan": {
+          "type": "string",
+          "enum": [
+            "highland-included",
+            "private-terrace",
+            "sunrise-basket"
+          ],
+          "maxLength": 40
+        },
+        "specialRequests": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["card", "mtn-momo", "airtel-money", "pay-on-arrival"],
+          "maxLength": 30
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "authorized", "pending_arrival"],
+          "maxLength": 30
+        },
+        "paymentReference": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 80
+        },
+        "totalUsd": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "confirmationCode",
+        "roomId",
+        "roomName",
+        "guestName",
+        "guestEmail",
+        "guestPhone",
+        "checkIn",
+        "checkOut",
+        "nights",
+        "guestsCount",
+        "unitsBooked",
+        "breakfastPlan",
+        "specialRequests",
+        "paymentMethod",
+        "paymentStatus",
+        "paymentReference",
+        "totalUsd",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Direct concierge or transfer inquiry submitted by a verified guest.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "senderEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "reservations",
+            "airport-transfer",
+            "events-retreat",
+            "general"
+          ],
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "responded"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "senderName",
+        "senderEmail",
+        "topic",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/room_holds/{holdId}": {
+      "schema": { "$ref": "#/entities/RoomHold" },
+      "description": "Public non-PII room occupancy calendar holds linked 1:1 with bookings."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private guest reservations protected by strict user ownership and admin access."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Private guest concierge inquiries."
+    },
+    "/admins/{adminUid}": {
+      "schema": "object",
+      "description": "Hotel staff administrator allowlist."
+    },
+    "/test/connection": {
+      "schema": "object",
+      "description": "Startup Firestore connectivity probe."
+    }
+  }
+}
