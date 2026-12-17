@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Clock01Icon,
@@ -10,30 +11,20 @@ import {
 import {
   BREAKFAST_PLANS,
   OWNER_PROFILE,
+  PROPERTY_PHOTOS,
   formatUgx,
   formatUsd,
 } from '../data/hotelData';
-import type { PlacePhotoItem } from '../hooks/useGoogleMapsPlace';
-import { GooglePlacePhoto } from './GooglePlacePhoto';
 
 interface DiningAndOwnerSectionProps {
-  photos: PlacePhotoItem[];
-  photosLoading: boolean;
-  placeName?: string;
   onOpenBookingWithBreakfast: (planId: 'highland-included' | 'private-terrace' | 'sunrise-basket') => void;
 }
 
 export function DiningAndOwnerSection({
-  photos,
-  photosLoading,
-  placeName,
   onOpenBookingWithBreakfast,
 }: DiningAndOwnerSectionProps) {
-  const displayProperty = placeName || 'Burabira Heights';
-  const breakfastPhoto =
-    photos.length > 0 ? photos[5 % photos.length] : null;
-  const estatePhoto =
-    photos.length > 0 ? photos[6 % photos.length] : null;
+  const [diningImgErr, setDiningImgErr] = useState(false);
+  const [estateImgErr, setEstateImgErr] = useState(false);
 
   return (
     <>
@@ -41,29 +32,39 @@ export function DiningAndOwnerSection({
       <section id="dining" className="py-20 sm:py-24 border-t border-white/15 bg-[#090B0E]/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[380px] shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
-              <GooglePlacePhoto
-                photo={breakfastPhoto}
-                loading={photosLoading}
-                alt={`${displayProperty} dining and veranda setting in Burambira, Kabale`}
-                attributionPlacement="bar"
-                fallback={
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
-                    <HugeiconsIcon
-                      icon={Coffee01Icon}
-                      size={36}
-                      strokeWidth={1.6}
-                      className="text-[#D99B3B]"
+            <div className="lg:col-span-6 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[380px] shadow-[0_12px_36px_rgba(0,0,0,0.35)] flex flex-col">
+              {!diningImgErr ? (
+                <>
+                  <div className="flex-1 min-h-0 overflow-hidden bg-[#090B0E]">
+                    <img
+                      src={PROPERTY_PHOTOS.fireplace.src}
+                      alt={PROPERTY_PHOTOS.fireplace.alt}
+                      referrerPolicy="no-referrer"
+                      onError={() => setDiningImgErr(true)}
+                      className="w-full h-full object-cover"
                     />
-                    <p className="font-['Outfit'] text-lg font-medium text-white">
-                      Highland Morning Table
-                    </p>
-                    <p className="text-sm text-[#A3ABB8] max-w-xs">
-                      Single-origin Kigezi coffee and farm-to-table breakfast served daily.
-                    </p>
                   </div>
-                }
-              />
+                  <div className="px-4 py-2 bg-[#090B0E]/75 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-[11px] text-[#B8C0CC] shrink-0">
+                    <span className="truncate">{PROPERTY_PHOTOS.fireplace.caption}</span>
+                    <span className="text-[#D99B3B] shrink-0">Hearth Lounge</span>
+                  </div>
+                </>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
+                  <HugeiconsIcon
+                    icon={Coffee01Icon}
+                    size={36}
+                    strokeWidth={1.6}
+                    className="text-[#D99B3B]"
+                  />
+                  <p className="font-['Outfit'] text-lg font-medium text-white">
+                    Highland Morning Table
+                  </p>
+                  <p className="text-sm text-[#A3ABB8] max-w-xs">
+                    Single-origin Kigezi coffee and farm-to-table breakfast served daily.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
@@ -175,27 +176,37 @@ export function DiningAndOwnerSection({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[420px] shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
-              <GooglePlacePhoto
-                photo={estatePhoto}
-                loading={photosLoading}
-                alt={`${displayProperty} hillside gardens and compound stewarded by Joseph Kahirimbanyi in Kabale District`}
-                attributionPlacement="bar"
-                fallback={
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-2">
-                    <HugeiconsIcon
-                      icon={MountainIcon}
-                      size={32}
-                      strokeWidth={1.6}
-                      className="text-[#D99B3B]"
+            <div className="lg:col-span-5 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[420px] shadow-[0_12px_36px_rgba(0,0,0,0.35)] flex flex-col">
+              {!estateImgErr ? (
+                <>
+                  <div className="flex-1 min-h-0 overflow-hidden bg-[#090B0E]">
+                    <img
+                      src={PROPERTY_PHOTOS.exterior.src}
+                      alt={PROPERTY_PHOTOS.exterior.alt}
+                      referrerPolicy="no-referrer"
+                      onError={() => setEstateImgErr(true)}
+                      className="w-full h-full object-cover"
                     />
-                    <p className="font-['Outfit'] text-xl font-semibold text-white">
-                      {OWNER_PROFILE.name}
-                    </p>
-                    <p className="text-sm text-[#A3ABB8]">{OWNER_PROFILE.role}</p>
                   </div>
-                }
-              />
+                  <div className="px-4 py-2 bg-[#090B0E]/75 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-[11px] text-[#B8C0CC] shrink-0">
+                    <span className="truncate">{PROPERTY_PHOTOS.exterior.caption}</span>
+                    <span className="text-[#D99B3B] shrink-0">Burambira, Kabale</span>
+                  </div>
+                </>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-2">
+                  <HugeiconsIcon
+                    icon={MountainIcon}
+                    size={32}
+                    strokeWidth={1.6}
+                    className="text-[#D99B3B]"
+                  />
+                  <p className="font-['Outfit'] text-xl font-semibold text-white">
+                    {OWNER_PROFILE.name}
+                  </p>
+                  <p className="text-sm text-[#A3ABB8]">{OWNER_PROFILE.role}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

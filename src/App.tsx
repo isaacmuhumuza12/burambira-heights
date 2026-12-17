@@ -13,13 +13,13 @@ import { BookingModal } from './components/BookingModal';
 import { DiningAndOwnerSection } from './components/DiningAndOwnerSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GoogleMapsShowcase } from './components/GoogleMapsShowcase';
-import { GooglePlacePhoto } from './components/GooglePlacePhoto';
 import { LocationSection } from './components/LocationSection';
 import { Navbar } from './components/Navbar';
 import { ReservationsPortal } from './components/ReservationsPortal';
 import { SuitesSection } from './components/SuitesSection';
 import {
   HOTEL_CONTACT,
+  PROPERTY_PHOTOS,
   SUITES,
   addDaysIso,
   getTodayIso,
@@ -86,15 +86,8 @@ function AppContent({
   const [selectedBreakfast, setSelectedBreakfast] =
     useState<BreakfastPlanId>('highland-included');
   const [currency, setCurrency] = useState<'UGX' | 'USD'>('UGX');
+  const [heroImgErr, setHeroImgErr] = useState(false);
   const [backdropErr, setBackdropErr] = useState(false);
-
-  const photos = placeInfo?.photos ?? [];
-  const heroPhoto = photos[0] ?? null;
-  const backdropPhoto = photos.length > 1 ? photos[1] : photos[0] ?? null;
-
-  useEffect(() => {
-    setBackdropErr(false);
-  }, [backdropPhoto?.uri]);
 
   // Case A: Google Maps Demo Key quota warning listener
   useEffect(() => {
@@ -225,15 +218,13 @@ function AppContent({
     }
   }
 
-  const backdropAttr = backdropPhoto?.attributions[0];
-
   return (
     <div id="top" className="relative min-h-screen bg-[#090B0E] text-[#F2F4F7]">
-      {/* Fixed atmospheric backdrop from live Google Maps photography */}
+      {/* Fixed atmospheric backdrop from Burambira Heights photography */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        {backdropPhoto && !backdropErr && (
+        {!backdropErr && (
           <img
-            src={backdropPhoto.uri}
+            src={PROPERTY_PHOTOS.fireplace.src}
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
@@ -241,7 +232,7 @@ function AppContent({
             className="w-full h-full object-cover scale-105 opacity-40"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/75 via-[#090B0E]/60 to-[#090B0E]/85 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/70 via-[#090B0E]/55 to-[#090B0E]/85 backdrop-blur-[2px]" />
       </div>
 
       <div className="relative z-10">
@@ -268,17 +259,17 @@ function AppContent({
         {/* Hero Section */}
         <section className="relative">
           <div className="relative min-h-[76vh] sm:min-h-[82vh] flex items-end overflow-hidden">
-            <GooglePlacePhoto
-              photo={heroPhoto}
-              loading={placeLoading}
-              alt={`${placeInfo?.displayName || 'Burabira Heights'} terraced hillside sanctuary in Kabale District, Uganda`}
-              className="absolute inset-0"
-              imgClassName="w-full h-full object-cover"
-              attributionPlacement="overlay"
-              fallback={
-                <div className="w-full h-full bg-gradient-to-br from-[#161B24] via-[#0E1218] to-[#090B0E]" />
-              }
-            />
+            {!heroImgErr ? (
+              <img
+                src={PROPERTY_PHOTOS.highlandView.src}
+                alt={PROPERTY_PHOTOS.highlandView.alt}
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgErr(true)}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-[#161B24] via-[#0E1218] to-[#090B0E]" />
+            )}
 
             {/* Measured contrast scrim */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#090B0E] via-[#090B0E]/55 to-[#090B0E]/20 pointer-events-none" />
@@ -417,18 +408,12 @@ function AppContent({
           guestsCount={guestsCount}
           roomHolds={roomHolds}
           holdsLoading={holdsLoading}
-          photos={photos}
-          photosLoading={placeLoading}
-          placeName={placeInfo?.displayName}
           currency={currency}
           onCurrencyChange={setCurrency}
           onSelectSuite={(suite) => openBookingForSuite(suite)}
         />
 
         <DiningAndOwnerSection
-          photos={photos}
-          photosLoading={placeLoading}
-          placeName={placeInfo?.displayName}
           onOpenBookingWithBreakfast={(planId) =>
             openBookingForSuite(SUITES[0], planId)
           }
@@ -467,12 +452,6 @@ function AppContent({
               {placeInfo?.formattedAddress ||
                 `${HOTEL_CONTACT.addressLine1} · ${HOTEL_CONTACT.addressLine2}`}{' '}
               · Owned by Joseph Kahirimbanyi
-              {backdropAttr?.displayName ? (
-                <>
-                  {' '}
-                  · Ambient backdrop via Google Maps ({backdropAttr.displayName})
-                </>
-              ) : null}
             </p>
           </div>
 

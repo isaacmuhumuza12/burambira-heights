@@ -79,6 +79,76 @@ export interface BookingRecord {
 
 export const USD_TO_UGX = 3720;
 
+export interface PropertyGalleryItem {
+  id: string;
+  src: string;
+  title: string;
+  caption: string;
+  alt: string;
+}
+
+export const PROPERTY_PHOTOS = {
+  highlandView: {
+    id: 'highlandView',
+    src: '/assets/aistudio/cool_view_36f28f4a.jpg',
+    title: 'Kigezi Ridge & Eucalyptus Overlook',
+    caption: 'Manicured highland hedges framing terraced Kabale hills & eucalyptus forest',
+    alt: 'Panoramic Kabale terraced hillside and eucalyptus trees seen across the manicured garden hedge at Burambira Heights',
+  },
+  exterior: {
+    id: 'exterior',
+    src: '/assets/aistudio/All_view_ca6d976f.jpg',
+    title: 'Exterior Grounds & Stone Masonry',
+    caption: '1970s Kahirimbanyi hillside residence, lawns & eucalyptus forest',
+    alt: 'Burambira Heights exterior residence with natural stone masonry, green lawn, and tall eucalyptus trees in Kabale District',
+  },
+  mainLounge: {
+    id: 'mainLounge',
+    src: '/assets/aistudio/Room1_68fe547d.jpg',
+    title: 'Main Living & Media Lounge',
+    caption: 'Woven basket pendant lighting, smart TV & handcrafted Ugandan timber seating',
+    alt: 'Burambira Heights living lounge with wall-mounted smart screen, woven pendant lamp, and solid timber armchairs',
+  },
+  craftLounge: {
+    id: 'craftLounge',
+    src: '/assets/aistudio/heights_8c3920ba.jpg',
+    title: 'Craft Study & Conversation Alcove',
+    caption: 'Printed artisan lampshade, hardwood tables & handwoven floor rug',
+    alt: 'Burambira Heights conversation alcove featuring an artisan patterned standing lamp, carved wooden tables, and colorful print chair',
+  },
+  bedroom: {
+    id: 'bedroom',
+    src: '/assets/aistudio/room2_e58d9735.jpg',
+    title: 'Four-Poster Highland Suite',
+    caption: 'Carved wooden canopy bed overlooking terraced Kigezi hills',
+    alt: 'Bright Burambira Heights guest bedroom featuring a carved four-poster bed with white canopy and hillside window views',
+  },
+  secondSuite: {
+    id: 'secondSuite',
+    src: '/assets/aistudio/bed_2d673604.jpg',
+    title: 'Garden Wing Guest Bedroom',
+    caption: 'Warm hardwood bedframe, brass bedside lamp & private wardrobe',
+    alt: 'Warmly lit guest bedroom at Burambira Heights with timber bedframe, patterned quilt, and bedside reading lamp',
+  },
+  fireplace: {
+    id: 'fireplace',
+    src: '/assets/aistudio/fire_96c7a631.jpg',
+    title: 'Evening Hearth & Lounge',
+    caption: 'Wood-stocked brick fireplace and carved timber seating',
+    alt: 'Warm wood-burning fireplace inside the Burambira Heights lounge with timber chairs and woven table',
+  },
+} as const;
+
+export const PROPERTY_GALLERY: PropertyGalleryItem[] = [
+  PROPERTY_PHOTOS.highlandView,
+  PROPERTY_PHOTOS.exterior,
+  PROPERTY_PHOTOS.mainLounge,
+  PROPERTY_PHOTOS.craftLounge,
+  PROPERTY_PHOTOS.bedroom,
+  PROPERTY_PHOTOS.secondSuite,
+  PROPERTY_PHOTOS.fireplace,
+];
+
 export const SUITES: SuiteOption[] = [
   {
     id: 'highland-sky-suite',

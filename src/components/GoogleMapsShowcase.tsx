@@ -13,6 +13,7 @@ import {
   Search01Icon,
   StarIcon,
 } from '@hugeicons/core-free-icons';
+import { PROPERTY_GALLERY } from '../data/hotelData';
 import type { LiveGooglePlaceInfo } from '../hooks/useGoogleMapsPlace';
 
 interface GoogleMapsShowcaseProps {
@@ -28,6 +29,7 @@ function PlacePhotoTile({
   attributionName,
   attributionUri,
   googleMapsUri,
+  isGoogleMaps = false,
   onOpenLightbox,
 }: {
   uri: string;
@@ -35,6 +37,7 @@ function PlacePhotoTile({
   attributionName?: string;
   attributionUri?: string;
   googleMapsUri?: string;
+  isGoogleMaps?: boolean;
   onOpenLightbox: () => void;
 }) {
   const [imgErr, setImgErr] = useState(false);
@@ -76,7 +79,7 @@ function PlacePhotoTile({
               className="text-[#D99B3B]"
             />
             <span className="text-xs text-[#94A0B2]">
-              Google Maps photo unavailable
+              {isGoogleMaps ? 'Google Maps photo unavailable' : 'Property photo unavailable'}
             </span>
           </div>
         )}
@@ -84,7 +87,7 @@ function PlacePhotoTile({
 
       <div className="px-4 py-2.5 bg-[#090B0E]/70 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-[11px] text-[#B8C0CC]">
         <span className="truncate">
-          Photo by{' '}
+          {isGoogleMaps ? 'Photo by ' : ''}
           {attributionUri ? (
             <a
               href={attributionUri}
@@ -96,7 +99,7 @@ function PlacePhotoTile({
             </a>
           ) : (
             <span className="text-[#D3DAE3]">
-              {attributionName || 'Google Maps Contributor'}
+              {attributionName || (isGoogleMaps ? 'Google Maps Contributor' : 'Burambira Heights')}
             </span>
           )}
         </span>
@@ -133,10 +136,33 @@ export function GoogleMapsShowcase({
     onSearchQuery(customQuery.trim());
   }
 
-  const photos = placeInfo?.photos ?? [];
+  const googlePhotos = placeInfo?.photos ?? [];
+
+  const unifiedGallery = [
+    ...PROPERTY_GALLERY.map((item) => ({
+      uri: item.src,
+      alt: item.alt,
+      label: item.title,
+      attributionName: 'Burambira Heights Property Archive',
+      attributionUri: undefined as string | undefined,
+      googleMapsURI: undefined as string | undefined,
+      isGoogleMaps: false,
+    })),
+    ...googlePhotos.map((photo, idx) => ({
+      uri: photo.uri,
+      alt: `${placeInfo?.displayName || 'Burabira Heights'} photo ${idx + 1} from Google Maps`,
+      label: `Google Maps Photo ${idx + 1}`,
+      attributionName:
+        photo.attributions[0]?.displayName || 'Google Maps Contributor',
+      attributionUri: photo.attributions[0]?.uri,
+      googleMapsURI: photo.googleMapsURI,
+      isGoogleMaps: true,
+    })),
+  ];
+
   const activeLightboxPhoto =
-    lightboxIndex !== null && photos[lightboxIndex]
-      ? photos[lightboxIndex]
+    lightboxIndex !== null && unifiedGallery[lightboxIndex]
+      ? unifiedGallery[lightboxIndex]
       : null;
 
   return (
@@ -206,172 +232,166 @@ export function GoogleMapsShowcase({
             </button>
           </div>
         ) : placeInfo ? (
-          <div className="space-y-10">
-            {/* Summary Info Strip */}
-            <div className="bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#B8C0CC]">
-                  <span className="font-semibold text-white text-sm">
-                    {placeInfo.displayName}
-                  </span>
-                  {placeInfo.rating !== undefined && (
-                    <>
-                      <span aria-hidden="true" className="text-white/25">·</span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[#D99B3B] tabular-nums">
-                        <HugeiconsIcon icon={StarIcon} size={14} strokeWidth={2} />
-                        {placeInfo.rating.toFixed(1)}
-                        {placeInfo.userRatingCount !== undefined && (
-                          <span className="text-[#94A0B2]">
-                            ({placeInfo.userRatingCount} reviews)
-                          </span>
-                        )}
-                      </span>
-                    </>
-                  )}
-                  <span aria-hidden="true" className="text-white/25">·</span>
-                  <span className="text-[#94A0B2]">
-                    Matched via &ldquo;{placeInfo.matchedQuery}&rdquo;
-                  </span>
-                </div>
-
-                {placeInfo.editorialSummary && (
-                  <p className="text-sm text-[#D3DAE3] max-w-2xl">
-                    {placeInfo.editorialSummary}
-                  </p>
+          <div className="bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#B8C0CC]">
+                <span className="font-semibold text-white text-sm">
+                  {placeInfo.displayName}
+                </span>
+                {placeInfo.rating !== undefined && (
+                  <>
+                    <span aria-hidden="true" className="text-white/25">·</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[#D99B3B] tabular-nums">
+                      <HugeiconsIcon icon={StarIcon} size={14} strokeWidth={2} />
+                      {placeInfo.rating.toFixed(1)}
+                      {placeInfo.userRatingCount !== undefined && (
+                        <span className="text-[#94A0B2]">
+                          ({placeInfo.userRatingCount} reviews)
+                        </span>
+                      )}
+                    </span>
+                  </>
                 )}
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#A3ABB8]">
-                  {placeInfo.formattedAddress && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <HugeiconsIcon
-                        icon={Location01Icon}
-                        size={15}
-                        strokeWidth={1.75}
-                        className="text-[#D99B3B]"
-                      />
-                      <span>{placeInfo.formattedAddress}</span>
-                    </span>
-                  )}
-                  {(placeInfo.nationalPhoneNumber || placeInfo.internationalPhoneNumber) && (
-                    <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
-                      <HugeiconsIcon
-                        icon={Call02Icon}
-                        size={15}
-                        strokeWidth={1.75}
-                        className="text-[#D99B3B]"
-                      />
-                      <span>
-                        {placeInfo.internationalPhoneNumber || placeInfo.nationalPhoneNumber}
-                      </span>
-                    </span>
-                  )}
-                </div>
+                <span aria-hidden="true" className="text-white/25">·</span>
+                <span className="text-[#94A0B2]">
+                  Matched via &ldquo;{placeInfo.matchedQuery}&rdquo;
+                </span>
               </div>
 
-              {placeInfo.googleMapsURI && (
-                <a
-                  href={placeInfo.googleMapsURI}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#D99B3B] text-[#090B0E] rounded-lg hover:bg-[#E8AD4E] transition-colors whitespace-nowrap shrink-0 self-start md:self-auto"
-                >
-                  <span>Open on Google Maps</span>
-                  <HugeiconsIcon icon={LinkSquare02Icon} size={14} strokeWidth={2} />
-                </a>
+              {placeInfo.editorialSummary && (
+                <p className="text-sm text-[#D3DAE3] max-w-2xl">
+                  {placeInfo.editorialSummary}
+                </p>
               )}
-            </div>
 
-            {/* Live Google Maps Photos */}
-            {photos.length > 0 ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                  <h3 className="text-lg font-semibold text-white inline-flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#A3ABB8]">
+                {placeInfo.formattedAddress && (
+                  <span className="inline-flex items-center gap-1.5">
                     <HugeiconsIcon
-                      icon={Camera01Icon}
-                      size={18}
+                      icon={Location01Icon}
+                      size={15}
                       strokeWidth={1.75}
                       className="text-[#D99B3B]"
                     />
-                    <span>Google Maps Property Gallery</span>
-                  </h3>
-                  <span className="text-xs font-mono text-[#A3ABB8] tabular-nums">
-                    {photos.length} photos · Click any photo to expand
+                    <span>{placeInfo.formattedAddress}</span>
                   </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {photos.map((photo, idx) => (
-                    <PlacePhotoTile
-                      key={`${photo.uri.slice(0, 48)}-${idx}`}
-                      uri={photo.uri}
-                      alt={`${placeInfo.displayName} photo ${idx + 1} from Google Maps`}
-                      attributionName={photo.attributions[0]?.displayName}
-                      attributionUri={photo.attributions[0]?.uri}
-                      googleMapsUri={photo.googleMapsURI}
-                      onOpenLightbox={() => setLightboxIndex(idx)}
+                )}
+                {(placeInfo.nationalPhoneNumber || placeInfo.internationalPhoneNumber) && (
+                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
+                    <HugeiconsIcon
+                      icon={Call02Icon}
+                      size={15}
+                      strokeWidth={1.75}
+                      className="text-[#D99B3B]"
                     />
-                  ))}
-                </div>
+                    <span>
+                      {placeInfo.internationalPhoneNumber || placeInfo.nationalPhoneNumber}
+                    </span>
+                  </span>
+                )}
               </div>
-            ) : (
-              <div className="p-6 border border-white/15 rounded-xl bg-[#11151B]/60 backdrop-blur-xl text-xs text-[#B8C0CC]">
-                This Google Maps listing currently has no public user photos attached via Places API.
-              </div>
-            )}
+            </div>
 
-            {/* Live Google Maps Reviews */}
-            {placeInfo.reviews.length > 0 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-white">
-                  Recent Google Maps Reviews
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {placeInfo.reviews.map((rev, idx) => (
-                    <article
-                      key={`${rev.authorName}-${idx}`}
-                      className="bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.3)]"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          {rev.authorUri ? (
-                            <a
-                              href={rev.authorUri}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm font-semibold text-white hover:underline"
-                            >
-                              {rev.authorName}
-                            </a>
-                          ) : (
-                            <div className="text-sm font-semibold text-white">
-                              {rev.authorName}
-                            </div>
-                          )}
-                          {rev.relativeTime && (
-                            <div className="text-xs text-[#94A0B2]">
-                              {rev.relativeTime}
-                            </div>
-                          )}
-                        </div>
-                        {rev.rating !== undefined && (
-                          <div className="inline-flex items-center gap-1 font-mono text-xs text-[#D99B3B] tabular-nums">
-                            <HugeiconsIcon icon={StarIcon} size={14} strokeWidth={2} />
-                            <span>{rev.rating.toFixed(1)}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {rev.text && (
-                        <p className="text-sm text-[#B8C0CC] leading-relaxed">
-                          &ldquo;{rev.text}&rdquo;
-                        </p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </div>
+            {placeInfo.googleMapsURI && (
+              <a
+                href={placeInfo.googleMapsURI}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#D99B3B] text-[#090B0E] rounded-lg hover:bg-[#E8AD4E] transition-colors whitespace-nowrap shrink-0 self-start md:self-auto"
+              >
+                <span>Open on Google Maps</span>
+                <HugeiconsIcon icon={LinkSquare02Icon} size={14} strokeWidth={2} />
+              </a>
             )}
           </div>
         ) : null}
+
+        {/* Property & Google Maps Photos */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className="text-lg font-semibold text-white inline-flex items-center gap-2">
+              <HugeiconsIcon
+                icon={Camera01Icon}
+                size={18}
+                strokeWidth={1.75}
+                className="text-[#D99B3B]"
+              />
+              <span>Burambira Heights Photo Gallery</span>
+            </h3>
+            <span className="text-xs font-mono text-[#A3ABB8] tabular-nums">
+              {unifiedGallery.length} photos · Click any photo to expand
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {unifiedGallery.map((photo, idx) => (
+              <PlacePhotoTile
+                key={`${photo.uri.slice(0, 48)}-${idx}`}
+                uri={photo.uri}
+                alt={photo.alt}
+                attributionName={
+                  photo.isGoogleMaps ? photo.attributionName : photo.label
+                }
+                attributionUri={photo.attributionUri}
+                googleMapsUri={photo.googleMapsURI}
+                isGoogleMaps={photo.isGoogleMaps}
+                onOpenLightbox={() => setLightboxIndex(idx)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Live Google Maps Reviews */}
+        {placeInfo && placeInfo.reviews.length > 0 && (
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white">
+              Recent Google Maps Reviews
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {placeInfo.reviews.map((rev, idx) => (
+                <article
+                  key={`${rev.authorName}-${idx}`}
+                  className="bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.3)]"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      {rev.authorUri ? (
+                        <a
+                          href={rev.authorUri}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-semibold text-white hover:underline"
+                        >
+                          {rev.authorName}
+                        </a>
+                      ) : (
+                        <div className="text-sm font-semibold text-white">
+                          {rev.authorName}
+                        </div>
+                      )}
+                      {rev.relativeTime && (
+                        <div className="text-xs text-[#94A0B2]">
+                          {rev.relativeTime}
+                        </div>
+                      )}
+                    </div>
+                    {rev.rating !== undefined && (
+                      <div className="inline-flex items-center gap-1 font-mono text-xs text-[#D99B3B] tabular-nums">
+                        <HugeiconsIcon icon={StarIcon} size={14} strokeWidth={2} />
+                        <span>{rev.rating.toFixed(1)}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {rev.text && (
+                    <p className="text-sm text-[#B8C0CC] leading-relaxed">
+                      &ldquo;{rev.text}&rdquo;
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Glassmorphic Gallery Lightbox */}
@@ -385,8 +405,8 @@ export function GoogleMapsShowcase({
           <div className="relative w-full max-w-4xl bg-[#11151B]/85 backdrop-blur-2xl border border-white/20 rounded-xl overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.75)]">
             <div className="px-5 py-3.5 bg-[#090B0E]/70 border-b border-white/15 flex items-center justify-between gap-4">
               <div className="text-xs text-[#D3DAE3] font-mono tabular-nums">
-                {placeInfo?.displayName || 'Burabira Heights'} · Photo {lightboxIndex + 1} of{' '}
-                {photos.length}
+                {activeLightboxPhoto.label} · Photo {lightboxIndex + 1} of{' '}
+                {unifiedGallery.length}
               </div>
               <button
                 type="button"
@@ -401,17 +421,20 @@ export function GoogleMapsShowcase({
             <div className="relative aspect-[4/3] max-h-[70vh] w-full bg-[#090B0E] flex items-center justify-center">
               <img
                 src={activeLightboxPhoto.uri}
-                alt={`${placeInfo?.displayName || 'Burabira Heights'} gallery photo ${lightboxIndex + 1}`}
+                alt={activeLightboxPhoto.alt}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
 
-              {photos.length > 1 && (
+              {unifiedGallery.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={() =>
-                      setLightboxIndex((lightboxIndex - 1 + photos.length) % photos.length)
+                      setLightboxIndex(
+                        (lightboxIndex - 1 + unifiedGallery.length) %
+                          unifiedGallery.length
+                      )
                     }
                     aria-label="Previous gallery photo"
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-[#090B0E]/75 backdrop-blur-md border border-white/15 text-white hover:bg-[#D99B3B] hover:text-[#090B0E] inline-flex items-center justify-center transition-colors"
@@ -421,7 +444,7 @@ export function GoogleMapsShowcase({
                   <button
                     type="button"
                     onClick={() =>
-                      setLightboxIndex((lightboxIndex + 1) % photos.length)
+                      setLightboxIndex((lightboxIndex + 1) % unifiedGallery.length)
                     }
                     aria-label="Next gallery photo"
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-[#090B0E]/75 backdrop-blur-md border border-white/15 text-white hover:bg-[#D99B3B] hover:text-[#090B0E] inline-flex items-center justify-center transition-colors"
@@ -434,20 +457,19 @@ export function GoogleMapsShowcase({
 
             <div className="px-5 py-3 bg-[#090B0E]/75 border-t border-white/15 flex items-center justify-between gap-3 text-xs text-[#B8C0CC]">
               <span className="truncate">
-                Photo by{' '}
-                {activeLightboxPhoto.attributions[0]?.uri ? (
+                {activeLightboxPhoto.isGoogleMaps ? 'Photo by ' : ''}
+                {activeLightboxPhoto.attributionUri ? (
                   <a
-                    href={activeLightboxPhoto.attributions[0].uri}
+                    href={activeLightboxPhoto.attributionUri}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-white underline underline-offset-2"
                   >
-                    {activeLightboxPhoto.attributions[0].displayName}
+                    {activeLightboxPhoto.attributionName}
                   </a>
                 ) : (
                   <span className="text-white">
-                    {activeLightboxPhoto.attributions[0]?.displayName ||
-                      'Google Maps Contributor'}
+                    {activeLightboxPhoto.attributionName}
                   </span>
                 )}
               </span>

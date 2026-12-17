@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Check, BedDouble, Maximize2, Users, Sparkles } from 'lucide-react';
 import {
+  PROPERTY_PHOTOS,
   SUITES,
   type RoomCategory,
   type RoomHoldRecord,
@@ -9,8 +10,6 @@ import {
   formatUsd,
   getRemainingUnits,
 } from '../data/hotelData';
-import type { PlacePhotoItem } from '../hooks/useGoogleMapsPlace';
-import { GooglePlacePhoto } from './GooglePlacePhoto';
 
 interface SuitesSectionProps {
   checkIn: string;
@@ -18,9 +17,6 @@ interface SuitesSectionProps {
   guestsCount: number;
   roomHolds: RoomHoldRecord[];
   holdsLoading: boolean;
-  photos: PlacePhotoItem[];
-  photosLoading: boolean;
-  placeName?: string;
   currency: 'UGX' | 'USD';
   onCurrencyChange: (currency: 'UGX' | 'USD') => void;
   onSelectSuite: (suite: SuiteOption) => void;
@@ -78,21 +74,51 @@ function HorizonLoftBlueprintVisual() {
   );
 }
 
+function SuitePropertyPhoto({
+  src,
+  alt,
+  caption,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  if (imgError) {
+    return <HorizonLoftBlueprintVisual />;
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col">
+      <div className="flex-1 min-h-0 overflow-hidden bg-[#090B0E]">
+        <img
+          src={src}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="px-4 py-2 bg-[#090B0E]/75 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-[11px] text-[#B8C0CC] shrink-0">
+        <span className="truncate">{caption}</span>
+        <span className="text-[#D99B3B] shrink-0">Burambira Heights</span>
+      </div>
+    </div>
+  );
+}
+
 export function SuitesSection({
   checkIn,
   checkOut,
   guestsCount,
   roomHolds,
   holdsLoading,
-  photos,
-  photosLoading,
-  placeName,
   currency,
   onCurrencyChange,
   onSelectSuite,
 }: SuitesSectionProps) {
   const [category, setCategory] = useState<RoomCategory>('all');
-  const displayProperty = placeName || 'Burabira Heights';
 
   const filteredSuites = SUITES.filter((suite) => {
     if (category === 'all') return true;
@@ -179,9 +205,13 @@ export function SuitesSection({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {filteredSuites.map((suite) => {
-            const suiteIndex = SUITES.findIndex((s) => s.id === suite.id);
-            const suitePhoto =
-              photos.length > 0 ? photos[(suiteIndex + 1) % photos.length] : null;
+            const suiteMediaMap = {
+              'highland-sky-suite': PROPERTY_PHOTOS.bedroom,
+              'kigezi-ridge-villa': PROPERTY_PHOTOS.mainLounge,
+              'crater-garden-room': PROPERTY_PHOTOS.secondSuite,
+              'horizon-studio-loft': PROPERTY_PHOTOS.craftLounge,
+            } as const;
+            const suiteMedia = suiteMediaMap[suite.id];
             const remaining = getRemainingUnits(suite, roomHolds, checkIn, checkOut);
             const exceedsCapacity = guestsCount > suite.maxGuests;
             const isAvailable = remaining > 0;
@@ -193,13 +223,10 @@ export function SuitesSection({
               >
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#0D1015]/70 border-b border-white/15">
-                    <GooglePlacePhoto
-                      photo={suitePhoto}
-                      loading={photosLoading}
-                      alt={`${suite.name} at ${displayProperty} in Kabale District`}
-                      imgClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      attributionPlacement="bar"
-                      fallback={<HorizonLoftBlueprintVisual />}
+                    <SuitePropertyPhoto
+                      src={suiteMedia.src}
+                      alt={`${suite.name} — ${suiteMedia.alt}`}
+                      caption={suite.elevationView}
                     />
                   </div>
 
