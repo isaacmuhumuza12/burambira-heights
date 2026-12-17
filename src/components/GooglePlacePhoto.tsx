@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { LinkSquare02Icon } from '@hugeicons/core-free-icons';
 import type { PlacePhotoItem } from '../hooks/useGoogleMapsPlace';
 
 interface GooglePlacePhotoProps {
@@ -77,7 +78,7 @@ export function GooglePlacePhoto({
               aria-label="View photo source on Google Maps"
               className="text-[#D99B3B] hover:text-[#E8AD4E] shrink-0"
             >
-              <ExternalLink className="w-3 h-3" />
+              <HugeiconsIcon icon={LinkSquare02Icon} size={13} strokeWidth={1.75} />
             </a>
           )}
         </div>
@@ -96,7 +97,7 @@ export function GooglePlacePhoto({
           className={imgClassName}
         />
       </div>
-      <div className="px-4 py-2 bg-[#090B0E] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#94A0B2] shrink-0">
+      <div className="px-4 py-2 bg-[#090B0E]/75 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-[11px] text-[#B8C0CC] shrink-0">
         <span className="truncate">
           Google Maps photo by{' '}
           {attributionUri ? (
@@ -120,7 +121,7 @@ export function GooglePlacePhoto({
             className="text-[#D99B3B] hover:text-[#E8AD4E] inline-flex items-center gap-1 shrink-0"
           >
             <span>Source</span>
-            <ExternalLink className="w-3 h-3" />
+            <HugeiconsIcon icon={LinkSquare02Icon} size={13} strokeWidth={1.75} />
           </a>
         )}
       </div>

@@ -277,9 +277,9 @@ export function BookingModal({
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="relative w-full max-w-3xl bg-[#11151B] border border-white/15 rounded-xl overflow-hidden my-8">
+      <div className="relative w-full max-w-3xl bg-[#11151B]/80 backdrop-blur-2xl border border-white/20 rounded-xl overflow-hidden my-8 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
         {/* Header */}
-        <div className="px-6 py-5 bg-[#0D1015] border-b border-white/10 flex items-center justify-between gap-4">
+        <div className="px-6 py-5 bg-[#090B0E]/60 border-b border-white/15 flex items-center justify-between gap-4">
           <div>
             <h2
               id="booking-modal-title"
@@ -318,7 +318,7 @@ export function BookingModal({
                 >
                   {SUITES.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} — {formatUsd(s.priceUsd)} / night
+                      {s.name} — {formatUgx(s.priceUsd)} ({formatUsd(s.priceUsd)}) / night
                     </option>
                   ))}
                 </select>
@@ -411,7 +411,9 @@ export function BookingModal({
                     >
                       <div className="text-xs font-semibold text-white">{plan.title}</div>
                       <div className="text-xs font-mono text-[#D99B3B] mt-1 tabular-nums">
-                        {plan.priceAddonUsd === 0 ? 'Included' : `+${formatUsd(plan.priceAddonUsd)}`}
+                        {plan.priceAddonUsd === 0
+                          ? 'Included'
+                          : `+${formatUgx(plan.priceAddonUsd)} (${formatUsd(plan.priceAddonUsd)})`}
                       </div>
                     </button>
                   );
@@ -434,31 +436,44 @@ export function BookingModal({
             </div>
 
             {/* Pricing Breakdown */}
-            <div className="bg-[#090B0E] border border-white/10 rounded-lg p-4 space-y-2 text-xs">
-              <div className="flex justify-between text-[#B8C0CC]">
+            <div className="bg-[#090B0E]/65 backdrop-blur-md border border-white/15 rounded-lg p-4 space-y-2 text-xs">
+              <div className="flex justify-between gap-3 text-[#B8C0CC]">
                 <span>
                   {selectedSuite.name} × {Math.max(1, nights)} night(s) × {unitsBooked} unit(s)
                 </span>
-                <span className="font-mono tabular-nums text-white">{formatUsd(roomSubtotal)}</span>
-              </div>
-              <div className="flex justify-between text-[#B8C0CC]">
-                <span>Breakfast ({selectedBreakfast.title})</span>
-                <span className="font-mono tabular-nums text-white">
-                  {breakfastTotal === 0 ? 'Included' : formatUsd(breakfastTotal)}
+                <span className="font-mono tabular-nums text-white text-right">
+                  {formatUgx(roomSubtotal)}{' '}
+                  <span className="text-[#94A0B2]">({formatUsd(roomSubtotal)})</span>
                 </span>
               </div>
-              <div className="flex justify-between text-[#B8C0CC]">
-                <span>Uganda VAT & Highland Tourism Levy (18%)</span>
-                <span className="font-mono tabular-nums text-white">{formatUsd(taxesAndLevy)}</span>
+              <div className="flex justify-between gap-3 text-[#B8C0CC]">
+                <span>Breakfast ({selectedBreakfast.title})</span>
+                <span className="font-mono tabular-nums text-white text-right">
+                  {breakfastTotal === 0 ? (
+                    'Included'
+                  ) : (
+                    <>
+                      {formatUgx(breakfastTotal)}{' '}
+                      <span className="text-[#94A0B2]">({formatUsd(breakfastTotal)})</span>
+                    </>
+                  )}
+                </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-white/10 text-sm font-semibold text-white">
+              <div className="flex justify-between gap-3 text-[#B8C0CC]">
+                <span>Uganda VAT & Highland Tourism Levy (18%)</span>
+                <span className="font-mono tabular-nums text-white text-right">
+                  {formatUgx(taxesAndLevy)}{' '}
+                  <span className="text-[#94A0B2]">({formatUsd(taxesAndLevy)})</span>
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-white/15 text-sm font-semibold text-white">
                 <span>Total Stay Amount</span>
                 <div className="text-right">
                   <span className="font-mono tabular-nums text-[#D99B3B]">
-                    {formatUsd(grandTotalUsd)}
+                    {formatUgx(grandTotalUsd)}
                   </span>
-                  <span className="block text-[11px] font-mono font-normal text-[#94A0B2] tabular-nums">
-                    ≈ {formatUgx(grandTotalUsd)}
+                  <span className="block text-[11px] font-mono font-normal text-[#B8C0CC] tabular-nums">
+                    ≈ {formatUsd(grandTotalUsd)} USD
                   </span>
                 </div>
               </div>
@@ -678,8 +693,8 @@ export function BookingModal({
                 {submitting
                   ? 'Confirming Reservation...'
                   : user
-                    ? `Confirm & Pay ${formatUsd(grandTotalUsd)}`
-                    : `Sign in with Google & Pay ${formatUsd(grandTotalUsd)}`}
+                    ? `Confirm & Pay ${formatUgx(grandTotalUsd)}`
+                    : `Sign in & Pay ${formatUgx(grandTotalUsd)}`}
               </button>
             </div>
           </div>
@@ -731,8 +746,11 @@ export function BookingModal({
                 </div>
                 <div>
                   <span className="text-[#94A0B2] block">Total Settled</span>
-                  <span className="text-[#D99B3B] font-mono font-semibold tabular-nums">
-                    {formatUsd(confirmedBooking.totalUsd)}
+                  <span className="text-[#D99B3B] font-mono font-semibold tabular-nums block">
+                    {formatUgx(confirmedBooking.totalUsd)}
+                  </span>
+                  <span className="text-[#B8C0CC] font-mono text-[11px] tabular-nums">
+                    ≈ {formatUsd(confirmedBooking.totalUsd)} USD
                   </span>
                 </div>
               </div>

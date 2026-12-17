@@ -85,9 +85,16 @@ function AppContent({
   const [selectedSuite, setSelectedSuite] = useState<SuiteOption>(SUITES[0]);
   const [selectedBreakfast, setSelectedBreakfast] =
     useState<BreakfastPlanId>('highland-included');
+  const [currency, setCurrency] = useState<'UGX' | 'USD'>('UGX');
+  const [backdropErr, setBackdropErr] = useState(false);
 
   const photos = placeInfo?.photos ?? [];
   const heroPhoto = photos[0] ?? null;
+  const backdropPhoto = photos.length > 1 ? photos[1] : photos[0] ?? null;
+
+  useEffect(() => {
+    setBackdropErr(false);
+  }, [backdropPhoto?.uri]);
 
   // Case A: Google Maps Demo Key quota warning listener
   useEffect(() => {
@@ -218,28 +225,46 @@ function AppContent({
     }
   }
 
+  const backdropAttr = backdropPhoto?.attributions[0];
+
   return (
-    <div id="top" className="min-h-screen bg-[#090B0E] text-[#F2F4F7]">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
+    <div id="top" className="relative min-h-screen bg-[#090B0E] text-[#F2F4F7]">
+      {/* Fixed atmospheric backdrop from live Google Maps photography */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {backdropPhoto && !backdropErr && (
+          <img
+            src={backdropPhoto.uri}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            onError={() => setBackdropErr(true)}
+            className="w-full h-full object-cover scale-105 opacity-40"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/75 via-[#090B0E]/60 to-[#090B0E]/85 backdrop-blur-[2px]" />
+      </div>
 
-      <Navbar onOpenBooking={() => openBookingForSuite(SUITES[0])} />
+      <div className="relative z-10">
+        {mapsQuotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-950 hover:text-amber-800"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
 
-      <main>
+        <Navbar onOpenBooking={() => openBookingForSuite(SUITES[0])} />
+
+        <main>
         {/* Hero Section */}
         <section className="relative">
           <div className="relative min-h-[76vh] sm:min-h-[82vh] flex items-end overflow-hidden">
@@ -300,8 +325,8 @@ function AppContent({
             </div>
           </div>
 
-          {/* Full-width Availability & Quick-Book Bar */}
-          <div className="bg-[#0D1015] border-y border-white/10">
+          {/* Full-width Glassmorphic Availability & Quick-Book Bar */}
+          <div className="bg-[#0D1015]/60 backdrop-blur-xl border-y border-white/15">
             <form
               onSubmit={handleScrollToSuites}
               className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
@@ -395,6 +420,8 @@ function AppContent({
           photos={photos}
           photosLoading={placeLoading}
           placeName={placeInfo?.displayName}
+          currency={currency}
+          onCurrencyChange={setCurrency}
           onSelectSuite={(suite) => openBookingForSuite(suite)}
         />
 
@@ -429,21 +456,27 @@ function AppContent({
         />
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-white/10 bg-[#07090B] py-12">
+      {/* Quiet Glassmorphic Footer */}
+      <footer className="border-t border-white/15 bg-[#07090B]/70 backdrop-blur-xl py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="font-['Outfit'] text-base font-semibold text-white">
               Burambira Heights
             </div>
-            <p className="text-xs text-[#94A0B2]">
+            <p className="text-xs text-[#A3ABB8]">
               {placeInfo?.formattedAddress ||
                 `${HOTEL_CONTACT.addressLine1} · ${HOTEL_CONTACT.addressLine2}`}{' '}
               · Owned by Joseph Kahirimbanyi
+              {backdropAttr?.displayName ? (
+                <>
+                  {' '}
+                  · Ambient backdrop via Google Maps ({backdropAttr.displayName})
+                </>
+              ) : null}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#B8C0CC]">
+          <div className="flex flex-wrap items-center gap-6 text-xs text-[#C2C9D4]">
             <a href="#suites" className="hover:text-white">Suites</a>
             <a href="#dining" className="hover:text-white">Breakfast</a>
             <a href="#heritage" className="hover:text-white">Founder</a>
@@ -466,6 +499,7 @@ function AppContent({
         roomHolds={roomHolds}
         onBookingConfirmed={() => {}}
       />
+      </div>
     </div>
   );
 }

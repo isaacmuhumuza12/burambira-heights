@@ -492,7 +492,7 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
   }
 
   return (
-    <section id="location" className="py-20 sm:py-24 border-t border-white/10">
+    <section id="location" className="py-20 sm:py-24 border-t border-white/15 bg-[#090B0E]/35">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -502,19 +502,19 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white [text-wrap:balance]">
               Burambira, Kabale District
             </h2>
-            <p className="text-base text-[#A3ABB8] leading-relaxed">
+            <p className="text-base text-[#C2C9D4] leading-relaxed">
               Situated along the elevated Burambira ridge just 12 minutes west of Kabale Town and 18 minutes from Lake Bunyonyi. Select an arrival point below to preview driving directions.
             </p>
           </div>
 
-          <div className="text-xs font-mono text-[#B8C0CC] tabular-nums">
+          <div className="text-xs font-mono text-[#C2C9D4] tabular-nums">
             {hotelPosition.lat.toFixed(4)}° · {hotelPosition.lng.toFixed(4)}°
           </div>
         </div>
 
         {/* Interactive Map + Route Controls */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-8 rounded-xl overflow-hidden border border-white/10 bg-[#11151B]">
+          <div className="lg:col-span-8 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
             {hasMapsApiKey ? (
               <HotelMapCanvas
                 hotelPosition={hotelPosition}
@@ -538,7 +538,7 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
             )}
           </div>
 
-          <div className="lg:col-span-4 bg-[#11151B] border border-white/10 rounded-xl p-6 flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-4 bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 flex flex-col justify-between space-y-6 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-semibold text-white inline-flex items-center gap-2">
@@ -599,7 +599,7 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
               </form>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#090B0E] border border-white/10 space-y-1.5">
+            <div className="p-4 rounded-lg bg-[#090B0E]/65 backdrop-blur-md border border-white/15 space-y-1.5">
               <div className="text-[11px] text-[#94A0B2]">Active Route Estimate</div>
               {routeLoading ? (
                 <div className="text-xs text-[#D3DAE3]">Computing Kabale road route...</div>
@@ -623,7 +623,7 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
 
         {/* Contact Details + Direct Concierge Inquiry Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
-          <div className="lg:col-span-5 bg-[#11151B] border border-white/10 rounded-xl p-6 sm:p-7 space-y-6">
+          <div className="lg:col-span-5 bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 sm:p-7 space-y-6 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
             <div className="space-y-1">
               <h3 className="text-xl font-semibold text-white">
                 Direct Reception & Concierge
@@ -688,7 +688,7 @@ export function LocationSection({ user, placeInfo, hasMapsApiKey }: LocationSect
 
           <form
             onSubmit={handleSubmitInquiry}
-            className="lg:col-span-7 bg-[#11151B] border border-white/10 rounded-xl p-6 sm:p-7 space-y-4"
+            className="lg:col-span-7 bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl p-6 sm:p-7 space-y-4 shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
           >
             <div className="space-y-1">
               <h3 className="text-xl font-semibold text-white">

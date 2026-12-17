@@ -21,6 +21,8 @@ interface SuitesSectionProps {
   photos: PlacePhotoItem[];
   photosLoading: boolean;
   placeName?: string;
+  currency: 'UGX' | 'USD';
+  onCurrencyChange: (currency: 'UGX' | 'USD') => void;
   onSelectSuite: (suite: SuiteOption) => void;
 }
 
@@ -85,6 +87,8 @@ export function SuitesSection({
   photos,
   photosLoading,
   placeName,
+  currency,
+  onCurrencyChange,
   onSelectSuite,
 }: SuitesSectionProps) {
   const [category, setCategory] = useState<RoomCategory>('all');
@@ -96,9 +100,12 @@ export function SuitesSection({
   });
 
   return (
-    <section id="suites" className="py-20 sm:py-24 border-t border-white/10">
+    <section
+      id="suites"
+      className="py-20 sm:py-24 border-t border-white/15 bg-[#090B0E]/40 backdrop-blur-[2px]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-medium tracking-wider text-[#D99B3B]">
               01. Architectural Accommodations
@@ -106,40 +113,67 @@ export function SuitesSection({
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white [text-wrap:balance]">
               Highland Suites Built for Quiet Restoration
             </h2>
-            <p className="text-base text-[#A3ABB8] leading-relaxed">
+            <p className="text-base text-[#C2C9D4] leading-relaxed">
               Every residence pairs Kabale volcanic stone and timber craft with solar-heated floors, acoustic glazing, and panoramic views across Burambira.
             </p>
           </div>
 
-          {/* Interactive Filter Controls */}
-          <div
-            role="tablist"
-            aria-label="Filter suite categories"
-            className="inline-flex items-center gap-1 p-1 bg-[#12161D] border border-white/10 rounded-lg self-start md:self-auto"
-          >
-            {[
-              { id: 'all' as const, label: 'All Suites' },
-              { id: 'panoramic' as const, label: 'Panoramic' },
-              { id: 'garden-villa' as const, label: 'Garden & Villa' },
-            ].map((tab) => {
-              const active = category === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setCategory(tab.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
-                    active
-                      ? 'bg-[#D99B3B] text-[#090B0E] font-semibold'
-                      : 'text-[#B8C0CC] hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          {/* Interactive Filter & Currency Controls */}
+          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+            <div
+              role="group"
+              aria-label="Display currency"
+              className="inline-flex items-center gap-1 p-1 bg-[#11151B]/65 backdrop-blur-xl border border-white/15 rounded-lg"
+            >
+              {(['UGX', 'USD'] as const).map((code) => {
+                const active = currency === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onCurrencyChange(code)}
+                    className={`px-3 py-2 text-xs font-mono rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+                      active
+                        ? 'bg-[#D99B3B] text-[#090B0E] font-semibold'
+                        : 'text-[#C2C9D4] hover:text-white'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Filter suite categories"
+              className="inline-flex items-center gap-1 p-1 bg-[#11151B]/65 backdrop-blur-xl border border-white/15 rounded-lg"
+            >
+              {[
+                { id: 'all' as const, label: 'All Suites' },
+                { id: 'panoramic' as const, label: 'Panoramic' },
+                { id: 'garden-villa' as const, label: 'Garden & Villa' },
+              ].map((tab) => {
+                const active = category === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setCategory(tab.id)}
+                    className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+                      active
+                        ? 'bg-[#D99B3B] text-[#090B0E] font-semibold'
+                        : 'text-[#C2C9D4] hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -155,10 +189,10 @@ export function SuitesSection({
             return (
               <article
                 key={suite.id}
-                className="group bg-[#11151B] border border-white/10 rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-white/20"
+                className="group bg-[#11151B]/60 backdrop-blur-xl border border-white/15 rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-white/30 shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
               >
                 <div>
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#0D1015] border-b border-white/10">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#0D1015]/70 border-b border-white/15">
                     <GooglePlacePhoto
                       photo={suitePhoto}
                       loading={photosLoading}
@@ -175,16 +209,23 @@ export function SuitesSection({
                         <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
                           {suite.name}
                         </h3>
-                        <p className="text-sm text-[#A3ABB8]">{suite.tagline}</p>
+                        <p className="text-sm text-[#B8C0CC]">{suite.tagline}</p>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="font-mono text-2xl font-semibold text-white tabular-nums">
-                          {formatUsd(suite.priceUsd)}
-                          <span className="text-xs font-sans font-normal text-[#94A0B2]"> / night</span>
+                        <div className="font-mono text-xl sm:text-2xl font-semibold text-white tabular-nums">
+                          {currency === 'UGX'
+                            ? formatUgx(suite.priceUsd)
+                            : formatUsd(suite.priceUsd)}
+                          <span className="text-xs font-sans font-normal text-[#A3ABB8]">
+                            {' '}
+                            / night
+                          </span>
                         </div>
-                        <div className="font-mono text-xs text-[#94A0B2] tabular-nums">
-                          {formatUgx(suite.priceUsd)}
+                        <div className="font-mono text-xs text-[#D99B3B] tabular-nums">
+                          {currency === 'UGX'
+                            ? `≈ ${formatUsd(suite.priceUsd)} USD`
+                            : formatUgx(suite.priceUsd)}
                         </div>
                       </div>
                     </div>
@@ -225,7 +266,7 @@ export function SuitesSection({
                   </div>
                 </div>
 
-                <div className="px-6 sm:px-7 py-4 bg-[#0D1015] border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <div className="px-6 sm:px-7 py-4 bg-[#090B0E]/60 backdrop-blur-md border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-0.5">
                     <div className="text-xs font-medium text-[#D3DAE3]">
                       {holdsLoading

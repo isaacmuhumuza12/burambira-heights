@@ -1,23 +1,32 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  BedDoubleIcon,
+  Calendar03Icon,
+  Cancel01Icon,
+  Coffee01Icon,
+  Location01Icon,
+  Menu01Icon,
+  MountainIcon,
+} from '@hugeicons/core-free-icons';
 
 interface NavbarProps {
   onOpenBooking: () => void;
 }
 
 const NAV_LINKS = [
-  { href: '#suites', label: 'Suites' },
-  { href: '#dining', label: 'Dining' },
-  { href: '#heritage', label: 'Heritage' },
-  { href: '#location', label: 'Location' },
-  { href: '#reservations', label: 'Reservations' },
+  { href: '#suites', label: 'Suites', icon: BedDoubleIcon },
+  { href: '#dining', label: 'Dining', icon: Coffee01Icon },
+  { href: '#heritage', label: 'Heritage', icon: MountainIcon },
+  { href: '#location', label: 'Location', icon: Location01Icon },
+  { href: '#reservations', label: 'Reservations', icon: Calendar03Icon },
 ];
 
 export function Navbar({ onOpenBooking }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#090B0E]/90 backdrop-blur-md border-b border-white/10">
+    <header className="sticky top-0 z-40 bg-[#090B0E]/65 backdrop-blur-xl border-b border-white/15">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-element Brand Wordmark */}
         <a
@@ -58,23 +67,33 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/10 text-[#F2F4F7] hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B3B]"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/15 bg-[#11151B]/60 backdrop-blur-md text-[#F2F4F7] hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D99B3B]"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <HugeiconsIcon
+              icon={mobileOpen ? Cancel01Icon : Menu01Icon}
+              size={20}
+              strokeWidth={1.75}
+            />
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/10 bg-[#0D1015] px-4 py-4 space-y-2">
+        <div className="md:hidden border-t border-white/15 bg-[#0D1015]/90 backdrop-blur-xl px-4 py-4 space-y-1.5">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 px-3 text-sm font-medium text-[#D3DAE3] hover:text-white hover:bg-white/5 rounded-lg"
+              className="flex items-center gap-3 py-2.5 px-3 text-sm font-medium text-[#D3DAE3] hover:text-white hover:bg-white/10 rounded-lg transition-colors"
             >
-              {item.label}
+              <HugeiconsIcon
+                icon={item.icon}
+                size={18}
+                strokeWidth={1.75}
+                className="text-[#D99B3B] shrink-0"
+              />
+              <span>{item.label}</span>
             </a>
           ))}
           <button

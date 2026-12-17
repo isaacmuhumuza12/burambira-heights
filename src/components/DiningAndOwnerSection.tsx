@@ -1,7 +1,16 @@
-import { Coffee, Clock, Compass, Mountain, ShieldCheck, Sun } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  Clock01Icon,
+  Coffee01Icon,
+  Compass01Icon,
+  MountainIcon,
+  Shield02Icon,
+  Sun02Icon,
+} from '@hugeicons/core-free-icons';
 import {
   BREAKFAST_PLANS,
   OWNER_PROFILE,
+  formatUgx,
   formatUsd,
 } from '../data/hotelData';
 import type { PlacePhotoItem } from '../hooks/useGoogleMapsPlace';
@@ -29,10 +38,10 @@ export function DiningAndOwnerSection({
   return (
     <>
       {/* Breakfast & Dining Section */}
-      <section id="dining" className="py-20 sm:py-24 border-t border-white/10 bg-[#0D1015]">
+      <section id="dining" className="py-20 sm:py-24 border-t border-white/15 bg-[#090B0E]/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 rounded-xl overflow-hidden border border-white/10 bg-[#12161D] aspect-[4/3] lg:aspect-auto lg:min-h-[380px]">
+            <div className="lg:col-span-6 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[380px] shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
               <GooglePlacePhoto
                 photo={breakfastPhoto}
                 loading={photosLoading}
@@ -40,7 +49,12 @@ export function DiningAndOwnerSection({
                 attributionPlacement="bar"
                 fallback={
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
-                    <Coffee className="w-10 h-10 text-[#D99B3B]" />
+                    <HugeiconsIcon
+                      icon={Coffee01Icon}
+                      size={36}
+                      strokeWidth={1.6}
+                      className="text-[#D99B3B]"
+                    />
                     <p className="font-['Outfit'] text-lg font-medium text-white">
                       Highland Morning Table
                     </p>
@@ -74,11 +88,18 @@ export function DiningAndOwnerSection({
                       </h3>
                       <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
                         <span className="text-[#A3ABB8] inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#D99B3B]" />
+                          <HugeiconsIcon
+                            icon={Clock01Icon}
+                            size={14}
+                            strokeWidth={1.75}
+                            className="text-[#D99B3B]"
+                          />
                           {plan.serviceWindow}
                         </span>
                         <span className="text-[#D99B3B] font-semibold">
-                          {plan.priceAddonUsd === 0 ? 'Included' : `+${formatUsd(plan.priceAddonUsd)} / stay`}
+                          {plan.priceAddonUsd === 0
+                            ? 'Included'
+                            : `+${formatUgx(plan.priceAddonUsd)} (${formatUsd(plan.priceAddonUsd)}) / stay`}
                         </span>
                       </div>
                     </div>
@@ -106,10 +127,10 @@ export function DiningAndOwnerSection({
       </section>
 
       {/* Owner & Vision Section */}
-      <section id="heritage" className="py-20 sm:py-24 border-t border-white/10">
+      <section id="heritage" className="py-20 sm:py-24 border-t border-white/15 bg-[#090B0E]/35">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-8">
+            <div className="lg:col-span-7 bg-[#11151B]/55 backdrop-blur-xl border border-white/15 rounded-xl p-7 sm:p-9 flex flex-col justify-between space-y-8 shadow-[0_12px_36px_rgba(0,0,0,0.3)]">
               <div className="space-y-4">
                 <p className="text-xs font-medium tracking-wider text-[#D99B3B]">
                   03. Founder & Stewardship
@@ -117,29 +138,35 @@ export function DiningAndOwnerSection({
                 <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white [text-wrap:balance]">
                   Personal Hospitality Led by {OWNER_PROFILE.name}
                 </h2>
-                <p className="text-sm text-[#94A0B2]">
+                <p className="text-sm text-[#A3ABB8]">
                   {OWNER_PROFILE.role} · Burambira, Kabale District
                 </p>
               </div>
 
-              <blockquote className="py-5 border-y border-white/10 text-lg sm:text-xl text-[#F2F4F7] leading-relaxed font-['Outfit']">
+              <blockquote className="py-5 border-y border-white/15 text-lg sm:text-xl text-[#F2F4F7] leading-relaxed font-['Outfit']">
                 “{OWNER_PROFILE.quote}”
               </blockquote>
 
-              <p className="text-base text-[#B8C0CC] leading-relaxed">
+              <p className="text-base text-[#C2C9D4] leading-relaxed">
                 {OWNER_PROFILE.bio}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
                 {OWNER_PROFILE.commitments.map((item, idx) => {
-                  const Icon = idx === 0 ? Sun : idx === 1 ? Compass : ShieldCheck;
+                  const itemIcon =
+                    idx === 0 ? Sun02Icon : idx === 1 ? Compass01Icon : Shield02Icon;
                   return (
                     <div key={item.label} className="space-y-2">
-                      <Icon className="w-5 h-5 text-[#D99B3B]" />
+                      <HugeiconsIcon
+                        icon={itemIcon}
+                        size={20}
+                        strokeWidth={1.75}
+                        className="text-[#D99B3B]"
+                      />
                       <h3 className="text-sm font-semibold text-white">
                         {item.label}
                       </h3>
-                      <p className="text-xs text-[#A3ABB8] leading-relaxed">
+                      <p className="text-xs text-[#B8C0CC] leading-relaxed">
                         {item.detail}
                       </p>
                     </div>
@@ -148,7 +175,7 @@ export function DiningAndOwnerSection({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-xl overflow-hidden border border-white/10 bg-[#12161D] aspect-[4/3] lg:aspect-auto lg:min-h-[420px]">
+            <div className="lg:col-span-5 rounded-xl overflow-hidden border border-white/15 bg-[#11151B]/60 backdrop-blur-xl aspect-[4/3] lg:aspect-auto lg:min-h-[420px] shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
               <GooglePlacePhoto
                 photo={estatePhoto}
                 loading={photosLoading}
@@ -156,7 +183,12 @@ export function DiningAndOwnerSection({
                 attributionPlacement="bar"
                 fallback={
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-2">
-                    <Mountain className="w-8 h-8 text-[#D99B3B]" />
+                    <HugeiconsIcon
+                      icon={MountainIcon}
+                      size={32}
+                      strokeWidth={1.6}
+                      className="text-[#D99B3B]"
+                    />
                     <p className="font-['Outfit'] text-xl font-semibold text-white">
                       {OWNER_PROFILE.name}
                     </p>
